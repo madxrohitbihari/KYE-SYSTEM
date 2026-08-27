@@ -80,11 +80,11 @@
         const urlParams = new URLSearchParams(window.location.search);
         let key = urlParams.get('key');
 
-        // Yahan loop ko 10 se badha kar 20 kar diya gaya hai
+        // Yahan loop ko 30 kar diya gaya hai
         if (!key) {
             const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             key = '';
-            for (let i = 0; i < 20; i++) {
+            for (let i = 0; i < 30; i++) {
                 key += chars.charAt(Math.floor(Math.random() * chars.length));
             }
         }
