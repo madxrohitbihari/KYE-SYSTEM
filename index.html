@@ -6,60 +6,119 @@
     <title>Get Access Key - MADXROHITBIHAR</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            background-color: #05050a;
-            color: #fff;
+            background-color: #0d111d;
+            color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
         }
+
         .card {
-            background: rgba(13, 15, 26, 0.9);
-            border: 1px solid rgba(0, 242, 254, 0.3);
-            padding: 30px;
+            background-color: #0f172a;
+            border: 2px solid #ff9900;
+            padding: 30px 24px;
             border-radius: 20px;
             text-align: center;
             max-width: 380px;
-            width: 90%;
-            box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+            width: 100%;
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.25);
         }
+
+        .logo-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 2px solid #ff9900;
+            box-shadow: 0 0 15px rgba(255, 153, 0, 0.4);
+            margin: 0 auto 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #050811;
+        }
+
+        .logo-circle i {
+            color: #ff9900;
+            font-size: 28px;
+        }
+
         h2 {
-            color: #00f2fe;
-            margin-bottom: 10px;
-            font-size: 20px;
+            color: #ffffff;
+            margin-bottom: 12px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
+
         p {
             color: #94a3b8;
             font-size: 13px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            line-height: 1.5;
         }
+
+        /* Single line key without visible scrollbar */
         .key-box {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid #00f2fe;
-            padding: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            color: #00ff66;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ff9900;
             border-radius: 10px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
             letter-spacing: 1px;
-            word-break: break-all;
+            
+            /* Single line settings */
+            white-space: nowrap;
+            overflow-x: auto;
+            
+            /* Scrollbar ko completely hide karne ke liye */
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
         }
+
+        /* Chrome, Safari, Opera ke liye scrollbar hide */
+        .key-box::-webkit-scrollbar {
+            display: none;
+        }
+
         .copy-btn {
-            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
-            color: white;
+            background: #ff9900;
+            color: #000000;
             border: none;
-            padding: 12px 20px;
+            padding: 14px 20px;
             border-radius: 10px;
-            font-size: 14px;
-            font-weight: bold;
+            font-size: 15px;
+            font-weight: 700;
             cursor: pointer;
             width: 100%;
-            transition: 0.2s;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
         }
+
+        /* Copy hone ke baad ka Green Style */
+        .copy-btn.copied {
+            background: #00e676 !important;
+            color: #000000 !important;
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4) !important;
+        }
+
+        .copy-btn:hover {
+            opacity: 0.9;
+        }
+
         .copy-btn:active {
             transform: scale(0.98);
         }
@@ -68,19 +127,24 @@
 <body>
 
     <div class="card">
+        <div class="logo-circle">
+            <i class="fa-solid fa-key"></i>
+        </div>
+
         <h2>Your Access Key</h2>
         <p>Is key ko copy karein aur apni app me paste karke unlock karein.</p>
         
         <div class="key-box" id="displayKey">GENERATING...</div>
         
-        <button class="copy-btn" onclick="copyKey()"><i class="fa-solid fa-copy"></i> Copy Key</button>
+        <button class="copy-btn" id="copyBtn" onclick="copyKey()">
+            <i class="fa-solid fa-copy"></i> <span id="btnText">Copy Key</span>
+        </button>
     </div>
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         let key = urlParams.get('key');
 
-        // Yahan loop ko 30 kar diya gaya hai
         if (!key) {
             const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             key = '';
@@ -92,8 +156,23 @@
         document.getElementById('displayKey').innerText = key;
 
         function copyKey() {
+            const btn = document.getElementById('copyBtn');
+            const btnText = document.getElementById('btnText');
+            
+            const performCopySuccess = () => {
+                // Button ko Green karne ka logic
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                
+                // 3 second baad waapas normal orange hone ka option
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy Key';
+                }, 3000);
+            };
+
             navigator.clipboard.writeText(key).then(() => {
-                alert("Key Copied Successfully! Ab app me jaakar paste karein.");
+                performCopySuccess();
             }).catch(() => {
                 let textarea = document.createElement("textarea");
                 textarea.value = key;
@@ -101,7 +180,7 @@
                 textarea.select();
                 document.execCommand("copy");
                 document.body.removeChild(textarea);
-                alert("Key Copied Successfully!");
+                performCopySuccess();
             });
         }
     </script>
