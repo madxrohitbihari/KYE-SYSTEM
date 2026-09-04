@@ -68,7 +68,6 @@
             line-height: 1.5;
         }
 
-        /* Single line key without visible scrollbar */
         .key-box {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.15);
@@ -79,17 +78,12 @@
             border-radius: 10px;
             margin-bottom: 20px;
             letter-spacing: 1px;
-            
-            /* Single line settings */
             white-space: nowrap;
             overflow-x: auto;
-            
-            /* Scrollbar ko completely hide karne ke liye */
-            -ms-overflow-style: none;  /* IE and Edge */
-            scrollbar-width: none;  /* Firefox */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
-        /* Chrome, Safari, Opera ke liye scrollbar hide */
         .key-box::-webkit-scrollbar {
             display: none;
         }
@@ -108,7 +102,6 @@
             box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
         }
 
-        /* Copy hone ke baad ka Green Style */
         .copy-btn.copied {
             background: #00e676 !important;
             color: #000000 !important;
@@ -122,11 +115,26 @@
         .copy-btn:active {
             transform: scale(0.98);
         }
+
+        /* Refresh hone par Dikhne Wala Red Error Card */
+        .expired-card {
+            border-color: #ff3333;
+            box-shadow: 0 0 25px rgba(255, 51, 51, 0.25);
+        }
+
+        .expired-card .logo-circle {
+            border-color: #ff3333;
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+        }
+
+        .expired-card .logo-circle i {
+            color: #ff3333;
+        }
     </style>
 </head>
 <body>
 
-    <div class="card">
+    <div class="card" id="mainCard">
         <div class="logo-circle">
             <i class="fa-solid fa-key"></i>
         </div>
@@ -142,40 +150,55 @@
     </div>
 
     <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        let key = urlParams.get('key');
+        // Anti-Refresh Lock Script
+        if (sessionStorage.getItem('pageOpenedBefore')) {
+            // Agar page refresh hua toh UI badal do
+            document.body.innerHTML = `
+                <div class="card expired-card">
+                    <div class="logo-circle">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h2 style="color: #ff3333;">PAGE EXPIRED</h2>
+                    <p style="color: #cbd5e1; margin-bottom: 0;">Aapne page ko refresh kar diya hai. Kripya app se dubara "Get Key" par click karke naye link se open karein.</p>
+                </div>
+            `;
+        } else {
+            // First time open hone par session flag set kar do
+            sessionStorage.setItem('pageOpenedBefore', 'true');
 
-        if (!key) {
-            const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-            key = '';
-            for (let i = 0; i < 30; i++) {
-                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            const urlParams = new URLSearchParams(window.location.search);
+            let key = urlParams.get('key');
+
+            if (!key) {
+                const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                key = '';
+                for (let i = 0; i < 30; i++) {
+                    key += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
             }
-        }
 
-        document.getElementById('displayKey').innerText = key;
+            document.getElementById('displayKey').innerText = key;
+        }
 
         function copyKey() {
             const btn = document.getElementById('copyBtn');
-            const btnText = document.getElementById('btnText');
-            
+            const displayKey = document.getElementById('displayKey').innerText;
+
             const performCopySuccess = () => {
-                // Button ko Green karne ka logic
                 btn.classList.add('copied');
                 btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
                 
-                // 3 second baad waapas normal orange hone ka option
                 setTimeout(() => {
                     btn.classList.remove('copied');
                     btn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy Key';
                 }, 3000);
             };
 
-            navigator.clipboard.writeText(key).then(() => {
+            navigator.clipboard.writeText(displayKey).then(() => {
                 performCopySuccess();
             }).catch(() => {
                 let textarea = document.createElement("textarea");
-                textarea.value = key;
+                textarea.value = displayKey;
                 document.body.appendChild(textarea);
                 textarea.select();
                 document.execCommand("copy");
